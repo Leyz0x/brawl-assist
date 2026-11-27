@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brawl Assist">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Brawl Assist — Training Lab</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--panel:#131313;--panel2:#1b1010;--red:#ff3434;--red2:#a71919;--muted:#a5a5a5;--line:#482020;--green:#57d69a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#321010 0,#080808 48%);color:#f5f5f5;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+    .app{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}.brand{font-weight:900;letter-spacing:1.6px;color:#ff4545;font-size:21px}.sub{color:#999;font-size:10px;letter-spacing:1.8px;margin-top:3px}.status{border:1px solid #28543f;color:#78e6ae;border-radius:20px;padding:6px 9px;font-size:10px}
+    .notice{border:1px solid #67421e;background:#21180e;color:#e8c99a;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.45;margin:4px 0 14px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.tab{border:1px solid var(--line);background:#121212;color:#aaa;border-radius:10px;padding:11px 5px;font-weight:700;font-size:12px}.tab.active{background:#351010;border-color:#e33;color:#fff}
+    .panel{background:linear-gradient(145deg,#171111,#101010 55%);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px #0008}
+    h2{font-size:15px;margin:0 0 5px;color:#ff5555;letter-spacing:.7px}p.help{color:var(--muted);font-size:12px;line-height:1.45;margin:4px 0 12px}
+    .arena{position:relative;width:100%;aspect-ratio:4/3;background-color:#17221b;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px),radial-gradient(ellipse,#344c36,#17251d 75%);background-size:25px 25px,25px 25px,100% 100%;border:1px solid #46624b;border-radius:12px;overflow:hidden;touch-action:manipulation}
+    .arena:after{content:"";position:absolute;inset:8%;border:1px dashed #d9e8d322;border-radius:8px;pointer-events:none}
+    .marker{position:absolute;transform:translate(-50%,-50%);width:23px;height:23px;border-radius:50%;border:2px solid white;display:grid;place-items:center;font-size:11px;font-weight:900;z-index:2;box-shadow:0 0 13px #000}
+    .player{background:#277de0}.enemy{background:#d52c38}.shot{background:#e8b52b;color:#171000;width:17px;height:17px}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;color:#bbb;font-size:11px;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+    .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.btn{border:1px solid #683030;background:#281010;color:#fff;border-radius:10px;padding:11px;font-weight:700}.btn.primary{background:linear-gradient(135deg,#d92323,#791414);border-color:#f44}.btn.secondary{background:#171717;border-color:#444}.btn:active{transform:scale(.985)}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#0d0d0d;border:1px solid #333;border-radius:10px;padding:11px}.metric label{display:block;color:#999;font-size:10px;text-transform:uppercase;letter-spacing:1px}.metric strong{display:block;font-size:19px;margin-top:5px}
+    .result{font-size:13px;line-height:1.55;color:#ddd;background:#0d0d0d;border:1px solid #333;border-radius:10px;padding:12px;margin-top:10px;min-height:48px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;color:#bbb}.field input,.field select{background:#0c0c0c;border:1px solid #444;border-radius:9px;padding:11px;color:#fff;font-size:14px}
+    .upload{display:block;border:1px dashed #754040;border-radius:10px;padding:14px;text-align:center;color:#ddd;font-size:12px}.preview{width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:10px;display:none;background:#050505}
+    .foot{text-align:center;color:#666;font-size:10px;padding:12px}.hidden{display:none!important}
+    @media(min-width:620px){.metrics{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div><div class="brand">BRAWL ASSIST</div><div class="sub">MOBILE TRAINING LAB · V1.0</div></div>
+    <div class="status">● LOCAL READY</div>
+  </header>
+  <div class="notice"><b>Mode entraînement indépendant.</b> Cette application ne se connecte pas à Brawl Stars, ne crée pas de superposition sur le jeu et n'envoie aucune commande. Elle calcule des angles et des trajectoires dans une arène de simulation.</div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="lab">ARENA LAB</button>
+    <button class="tab" data-tab="analysis">ANALYSE</button>
+    <button class="tab" data-tab="settings">RÉGLAGES</button>
+  </nav>
+
+  <section id="lab">
+    <div class="panel">
+      <h2>TACTICAL ARENA</h2>
+      <p class="help">Touchez l'arène pour placer un élément. Choisissez d'abord le type de marqueur.</p>
+      <div class="field"><label for="markerType">Élément à placer</label><select id="markerType"><option value="player">Joueur (bleu)</option><option value="enemy">Adversaire (rouge)</option><option value="shot">Projectile (jaune)</option></select></div>
+      <div id="arena" class="arena" aria-label="Arène de simulation"></div>
+      <div class="legend"><span><i class="dot" style="background:#277de0"></i>Joueur</span><span><i class="dot" style="background:#d52c38"></i>Adversaire</span><span><i class="dot" style="background:#e8b52b"></i>Projectile</span></div>
+      <div class="actions">
+        <button class="btn primary" id="aimBtn">Calculer la visée</button>
+        <button class="btn primary" id="dodgeBtn">Calculer l'esquive</button>
+        <button class="btn secondary" id="undoBtn">Annuler dernier</button>
+        <button class="btn secondary" id="clearBtn">Effacer l'arène</button>
+      </div>
+      <div id="labResult" class="result" aria-live="polite">Placez un joueur, au moins un adversaire ou un projectile, puis lancez un calcul.</div>
+    </div>
+    <div class="panel">
+      <h2>LIVE METRICS</h2>
+      <div class="metrics">
+        <div class="metric"><label>Adversaires</label><strong id="enemyCount">0</strong></div>
+        <div class="metric"><label>Projectiles</label><strong id="shotCount">0</strong></div>
+        <div class="metric"><label>Angle visée</label><strong id="angleValue">—</strong></div>
+        <div class="metric"><label>Esquive</label><strong id="dodgeValue">—</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="analysis" class="hidden">
+    <div class="panel">
+      <h2>SCREENSHOT VIEWER</h2>
+      <p class="help">Importez une capture pour la consulter ou l'utiliser comme référence visuelle. L'application ne détecte pas automatiquement les personnages ni les projectiles dans l'image.</p>
+      <label class="upload" for="imageInput">＋ Choisir une image depuis Photos ou Fichiers</label>
+      <input id="imageInput" type="file" accept="image/*" class="hidden">
+      <img id="preview" class="preview" alt="Aperçu de la capture importée">
+      <button id="removeImage" class="btn secondary hidden" style="width:100%;margin-top:8px">Retirer l'image</button>
+    </div>
+    <div class="panel">
+      <h2>COMMENT UTILISER LES CALCULS</h2>
+      <p class="help">Les calculs sont basés sur les marqueurs que vous placez manuellement dans l'arène. Ils servent à comprendre les angles, distances et directions de déplacement, pas à automatiser une partie réelle.</p>
+    </div>
+  </section>
+
+  <section id="settings" class="hidden">
+    <div class="panel">
+      <h2>CONFIGURATION</h2>
+      <div class="field"><label for="dodgeStep">Distance simulée d'esquive</label><input id="dodgeStep" type="range" min="20" max="100" value="55"><span id="stepLabel" class="help">55 unités</span></div>
+      <div class="field"><label for="safeRadius">Rayon de danger des projectiles</label><input id="safeRadius" type="range" min="10" max="100" value="38"><span id="radiusLabel" class="help">38 unités</span></div>
+      <button id="resetSettings" class="btn secondary" style="width:100%">Réinitialiser les réglages</button>
+    </div>
+    <div class="panel">
+      <h2>INSTALLATION iPHONE</h2>
+      <p class="help">Une fois le site publié en HTTPS : ouvrez-le dans Safari, touchez Partager, puis « Sur l'écran d'accueil ». Le mode hors ligne sera disponible après le premier chargement.</p>
+    </div>
+  </section>
+  <footer class="foot">BRAWL ASSIST · TRAINING TOOL · AUCUNE CONNEXION AU JEU</footer>
+</div>
+<script>
+(() => {
+  const arena = document.getElementById('arena');
+  const markers = [];
+  let lastAngle = null, lastDodge = '—';
+  const $ = id => document.getElementById(id);
+  const coords = el => ({x:parseFloat(el.dataset.x),y:parseFloat(el.dataset.y)});
+  function addMarker(type,x,y){
+    if(type==='player'){ for(let i=markers.length-1;i>=0;i--) if(markers[i].type==='player'){markers.splice(i,1);}}
+    const item={type,x,y};
+    markers.push(item); render();
+  }
+  function render(){
+    arena.innerHTML='';
+    markers.forEach((m,i)=>{
+      const el=document.createElement('div');
+      el.className='marker '+(m.type==='player'?'player':m.type==='enemy'?'enemy':'shot');
+      el.textContent=m.type==='player'?'P':m.type==='enemy'?'E':'•';
+      el.style.left=m.x+'%';el.style.top=m.y+'%';el.dataset.x=m.x;el.dataset.y=m.y;
+      el.title=m.type+' '+(i+1);
+      arena.appendChild(el);
+    });
+    $('enemyCount').textContent=markers.filter(m=>m.type==='enemy').length;
+    $('shotCount').textContent=markers.filter(m=>m.type==='shot').length;
+  }
+  arena.addEventListener('pointerdown',e=>{
+    if(e.target!==arena)return;
+    const r=arena.getBoundingClientRect();
+    const x=Math.max(2,Math.min(98,(e.clientX-r.left)/r.width*100));
+    const y=Math.max(2,Math.min(98,(e.clientY-r.top)/r.height*100));
+    addMarker($('markerType').value,x,y);
+  });
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  $('aimBtn').addEventListener('click',()=>{
+    const p=markers.find(m=>m.type==='player'), enemies=markers.filter(m=>m.type==='enemy');
+    if(!p||!enemies.length){$('labResult').textContent='Placez un joueur bleu et au moins un adversaire rouge.';return;}
+    const target=enemies.reduce((best,e)=>dist(p,e)<dist(p,best)?e:best);
+    const angle=Math.atan2(target.y-p.y,target.x-p.x)*180/Math.PI;
+    const d=dist(p,target);
+    lastAngle=angle;$('angleValue').textContent=angle.toFixed(1)+'°';
+    $('labResult').innerHTML='<b>Visée simulée :</b> adversaire le plus proche à '+d.toFixed(1)+' unités. Angle depuis l’axe horizontal : '+angle.toFixed(1)+'°. Ceci est une mesure géométrique, pas une visée dans le jeu.';
+  });
+  $('dodgeBtn').addEventListener('click',()=>{
+    const p=markers.find(m=>m.type==='player'), shots=markers.filter(m=>m.type==='shot');
+    if(!p||!shots.length){$('labResult').textContent='Placez un joueur bleu et au moins un projectile jaune.';return;}
+    const step=Number($('dodgeStep').value), safe=Number($('safeRadius').value);
+    const dirs=[['Est',1,0],['Ouest',-1,0],['Sud',0,1],['Nord',0,-1],['Sud-est',.707,.707],['Sud-ouest',-.707,.707],['Nord-est',.707,-.707],['Nord-ouest',-.707,-.707]];
+    let best=null;
+    for(const [name,dx,dy] of dirs){
+      const x=Math.max(2,Math.min(98,p.x+dx*step/8)),y=Math.max(2,Math.min(98,p.y+dy*step/8));
+      const min= Math.min(...shots.map(s=>Math.hypot((x-s.x)*.75,y-s.y)));
+      const score=min;
+      if(!best||score>best.score)best={name,x,y,score};
+    }
+    lastDodge=best.name;$('dodgeValue').textContent=best.name;
+    const danger=best.score<safe?'Attention : toutes les directions testées restent proches d’un projectile.':'La direction sélectionnée est la plus éloignée des projectiles placés.';
+    $('labResult').innerHTML='<b>Direction simulée :</b> '+best.name+' · marge relative '+best.score.toFixed(1)+' unités.<br>'+danger+' Le calcul ne prédit pas la trajectoire réelle d’un projectile.';
+  });
+  $('undoBtn').addEventListener('click',()=>{markers.pop();render();$('labResult').textContent='Dernier marqueur retiré.';});
+  $('clearBtn').addEventListener('click',()=>{markers.length=0;lastAngle=null;lastDodge='—';$('angleValue').textContent='—';$('dodgeValue').textContent='—';render();$('labResult').textContent='Arène effacée.';});
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    ['lab','analysis','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));
+  }));
+  $('imageInput').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('removeImage').classList.remove('hidden');
+  });
+  $('removeImage').addEventListener('click',()=>{$('preview').removeAttribute('src');$('preview').style.display='none';$('removeImage').classList.add('hidden');$('imageInput').value='';});
+  function updateRanges(){$('stepLabel').textContent=$('dodgeStep').value+' unités';$('radiusLabel').textContent=$('safeRadius').value+' unités';}
+  $('dodgeStep').addEventListener('input',updateRanges);$('safeRadius').addEventListener('input',updateRanges);
+  $('resetSettings').addEventListener('click',()=>{$('dodgeStep').value=55;$('safeRadius').value=38;updateRanges();});
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
